@@ -52,6 +52,7 @@ class WorkflowState(TypedDict):
     git_context: Optional[dict]
     cd_context: Optional[dict]
     command: Optional[str]
+    explanation: Optional[str]
     stdout: Optional[str]
     stderr: Optional[str]
     return_code: Optional[int]
@@ -221,6 +222,7 @@ def run_agent_flow(prompt: str, context: dict) -> WorkflowState:
         "git_context": None,
         "cd_context": None,
         "command": None,
+        "explanation": None,
         "stdout": None,
         "stderr": None,
         "return_code": None,

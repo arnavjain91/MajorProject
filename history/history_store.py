@@ -226,3 +226,45 @@ def total_event_count(cwd=None):
         n = c.execute("SELECT COUNT(*) AS n FROM events").fetchone()["n"]
     c.close()
     return n
+
+def get_analytics_summary():
+    """Return analytics summary for the dashboard."""
+    init_db()
+    c = _conn()
+    
+    # Total commands
+    total_cmds = c.execute("SELECT COUNT(*) AS n FROM events WHERE type='shell_command'").fetchone()["n"]
+    
+    # Total commits
+    total_commits = c.execute("SELECT COUNT(*) AS n FROM events WHERE type='git_commit'").fetchone()["n"]
+    
+    # Total file changes
+    total_files = c.execute("SELECT COUNT(*) AS n FROM events WHERE type LIKE 'file_%'").fetchone()["n"]
+    
+    # Recent commands (last 10)
+    recent_rows = c.execute("SELECT command, timestamp, type FROM events ORDER BY timestamp DESC LIMIT 10").fetchall()
+    recent_activity = [{"command": r["command"], "timestamp": r["timestamp"], "type": r["type"]} for r in recent_rows]
+    
+    # Commands per day (for last 7 days)
+    # Using substr to get YYYY-MM-DD from ISO timestamp
+    daily_rows = c.execute('''
+        SELECT substr(timestamp, 1, 10) as date, COUNT(*) as count 
+        FROM events 
+        GROUP BY date 
+        ORDER BY date DESC 
+        LIMIT 7
+    ''').fetchall()
+    
+    daily_stats = [{"date": r["date"], "count": r["count"]} for r in daily_rows]
+    # Reverse so chronological
+    daily_stats.reverse()
+    
+    c.close()
+    
+    return {
+        "total_commands": total_cmds,
+        "total_commits": total_commits,
+        "total_file_changes": total_files,
+        "recent_activity": recent_activity,
+        "daily_stats": daily_stats
+    }

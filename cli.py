@@ -22,6 +22,18 @@ def main():
     print(f"Current folder: {cwd}")
     print()
 
+    # Intercept dashboard requests
+    prompt_lower = prompt.lower()
+    if "dashboard" in prompt_lower or "analytic" in prompt_lower:
+        print("Starting HeyRudra Analytics Dashboard...")
+        import webbrowser
+        from dashboard.server import start_server
+        # Open browser in a separate thread or just before starting blocking server
+        import threading
+        threading.Timer(1.5, lambda: webbrowser.open("http://127.0.0.1:5000")).start()
+        start_server()
+        sys.exit(0)
+
     # Run the agent workflow
     state = run_agent_flow(prompt, context)
 
@@ -29,6 +41,8 @@ def main():
     print()
     print("=" * 50)
     
+    if state.get("explanation"):
+        print(f"Explanation: {state['explanation']}\n")
     if state.get("status") == "success":
         print("EXECUTION SUCCESSFUL")
         if state.get("stdout") and state.get("stdout").strip():
